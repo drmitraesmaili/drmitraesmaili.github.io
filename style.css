@@ -1,14 +1,11 @@
 :root{color-scheme:light;--nude:#dec7b4;--deep:#3b2a22;--cream:#f7f0e8;--rose:#c99a82;--ink:#33241d}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:16px}
-body{margin:0;background:#fff;color:var(--ink);font:17px/1.6 Figtree,Vazirmatn,system-ui,sans-serif;overflow-x:clip}
-html[lang=fa] body{font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.85}
-html[lang=en] .fa,html[lang=fa] .en{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
 img{display:block;max-width:100%}
 a{color:inherit}
 h1,h2,h3,p{margin:0}
 h1,h2{line-height:1.08;font-weight:800;text-wrap:balance}
-html[lang=fa] :is(h1,h2){line-height:1.4}
 h2{font-size:clamp(30px,4.4vw,46px)}
 :focus-visible{outline:3px solid var(--rose);outline-offset:3px;border-radius:6px}
 .in{max-width:1240px;margin-inline:auto;padding-inline:max(5vw,16px)}
@@ -19,12 +16,9 @@ h2{font-size:clamp(30px,4.4vw,46px)}
 nav{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center;font-weight:600}
 nav a{text-decoration:none;min-height:44px;display:flex;align-items:center}
 nav a:hover{color:var(--rose)}
-#lang{margin-inline-start:auto;min-height:44px;padding:0 18px;border:2px solid #fff;border-radius:99px;background:none;color:#fff;font:600 16px/1 Vazirmatn,Figtree,sans-serif;cursor:pointer}
-#lang:hover{background:#fff;color:var(--nude)}
 .say{margin-block:auto;padding-block:36px}
 h1{font-size:clamp(38px,5.4vw,68px)}
 .brush{display:block;width:min(270px,70%);height:22px;margin:8px 0 20px}
-[dir=rtl] .brush{transform:scaleX(-1)}
 .say p{font-size:clamp(17px,1.6vw,20px);max-width:34em}
 .go{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
 .go a{display:flex;align-items:center;gap:9px;min-height:50px;padding:0 20px;border-radius:99px;background:#fff;color:var(--deep);font-weight:600;text-decoration:none}
@@ -72,7 +66,7 @@ footer a{min-height:44px;display:flex;align-items:center}
 @media(max-width:860px){
  .pages{grid-template-columns:1fr 1fr}.pages a{min-height:0}.pages a:first-child{grid-column:1/-1}
  .row{grid-template-columns:1fr 1fr}
- nav{gap:0 12px;font-size:15px}#lang{padding:0 11px;font-size:15px}
+ nav{gap:0 12px;font-size:15px}
 }
 @media(max-width:620px){
  .hero{grid-template-columns:minmax(0,1fr);min-height:0}
@@ -90,14 +84,8 @@ footer a{min-height:44px;display:flex;align-items:center}
 body{background:#fffcf8}
 h1,h2,dt,.years strong{font-family:"Bodoni Moda",Didot,Georgia,serif;font-weight:500;letter-spacing:-.01em}
 dt,.years strong{font-weight:600}
-html[lang=fa] :is(h1,h2,dt,.years strong){font-family:"Markazi Text",Vazirmatn,serif;font-weight:600;letter-spacing:0;line-height:1.2}
-html[lang=fa] h1{font-size:clamp(50px,7vw,88px)}
-html[lang=fa] h2{font-size:clamp(38px,5.4vw,58px)}
-html[lang=fa] .pages h2{font-size:clamp(34px,4vw,48px)}
-html[lang=fa] :is(dt,.years strong){font-size:clamp(26px,3vw,36px)}
 .hero,.hi{color:var(--ink)}
 nav a:hover{color:#6f4a38}
-#lang{border:1.5px solid var(--deep);color:var(--deep)}#lang:hover{background:var(--deep);color:#fff}
 .go a{background:var(--cream)}.go a:first-child{background:var(--deep);color:#fff}
 .go a:hover{background:#fff;color:var(--deep)}
 :focus-visible{outline-color:var(--deep)}
@@ -119,7 +107,6 @@ nav a:hover{color:#6f4a38}
 /* debates */
 .top{background:var(--nude);padding-block:20px clamp(36px,5vw,64px)}
 .top h1{margin-top:clamp(36px,5vw,64px);font-size:clamp(36px,5vw,58px)}
-html[lang=fa] .top h1{font-size:clamp(44px,6vw,72px)}
 .top p{max-width:40em;margin-top:14px;font-size:18px}
 .scroll{overflow-x:auto;display:flex;gap:10px;padding-block:14px}
 .jump{background:var(--deep);color:#fff}
@@ -155,9 +142,13 @@ form button:disabled{opacity:.6;cursor:default}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-top:30px;background:var(--nude);border-block:2px solid var(--nude)}
 .cards a{display:flex;flex-direction:column;gap:10px;background:#fffcf8;padding:24px 20px;text-decoration:none}
 .cards a:hover h3{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1.5px}
-.cards h3{font-size:22px;line-height:1.3;font-weight:600}
-html[lang=fa] .cards h3{line-height:1.6;font-size:20px}
+.cards h3{text-wrap:balance;font-size:22px;line-height:1.3;font-weight:600}
 .cards .meta{margin:auto 0 0;font-size:15px}
 .lead{margin-top:12px;max-width:42em}
 @media(max-width:860px){.me{grid-template-columns:minmax(0,1fr) 250px}.cards{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:620px){.me,.sides,form{grid-template-columns:minmax(0,1fr)}nav{gap:0 12px;font-size:15px}#lang{padding:0 12px;font-size:15px}}
+@media(max-width:620px){.me,.sides,form{grid-template-columns:minmax(0,1fr)}nav{gap:0 12px;font-size:15px}}
+
+
+/* the one Persian line; Nastaliq needs tall lines */
+.say .nast{font:400 clamp(25px,2.7vw,36px)/2.3 "Noto Nastaliq Urdu",serif;text-align:left;color:#6f4a38;margin:-6px 0 14px}
+@media(max-width:620px){.top nav{padding-inline:0}}

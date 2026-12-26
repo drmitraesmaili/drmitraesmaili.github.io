@@ -152,3 +152,5 @@ form button:disabled{opacity:.6;cursor:default}
 /* the one Persian line; Nastaliq needs tall lines */
 .say .nast{font:400 clamp(25px,2.7vw,36px)/2.3 "Noto Nastaliq Urdu",serif;text-align:left;color:#6f4a38;margin:-6px 0 14px}
 @media(max-width:620px){.top nav{padding-inline:0}}
+.say .line{font-size:clamp(20px,2vw,26px);font-weight:600;line-height:1.35;margin-bottom:12px;text-wrap:balance}
+.me{align-items:start}

@@ -50,11 +50,16 @@ if (COMMENTS.csv && document.querySelector('.talk')) fetch(COMMENTS.csv).then(r 
   showAll();
 }).catch(() => {});
 
+// Until the form is connected, say so instead of offering one that cannot send.
+if (!COMMENTS.form) document.querySelectorAll('.talk').forEach(box => {
+  box.querySelector('details').hidden = true;
+  box.querySelector('.none .en').textContent = 'Comments open here soon.';
+  box.querySelector('.none .fa').textContent = 'بخش نظرات به‌زودی باز می‌شود.';
+});
 document.querySelectorAll('.talk form').forEach(form => form.addEventListener('submit', async ev => {
   ev.preventDefault();
   const note = form.querySelector('.note'), button = form.querySelector('button'), f = new FormData(form);
   if (f.get('website')) return;
-  if (!COMMENTS.form) { note.textContent = say('This is a preview, so your comment was not saved.', 'این نسخه‌ی پیش‌نمایش است و نظر شما ذخیره نشد.'); return }
   const data = new URLSearchParams({ [COMMENTS.fields.topic]: form.closest('.talk').dataset.topic });
   for (const k of ['name', 'view', 'text', 'link']) data.set(COMMENTS.fields[k], f.get(k));
   button.disabled = true;

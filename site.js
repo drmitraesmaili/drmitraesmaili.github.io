@@ -1,6 +1,10 @@
 {
 // Comments: a Google Form receives them, and a published sheet tab lists the approved ones.
-const COMMENTS = { form: '', csv: '', fields: { topic: '', name: '', view: '', text: '', link: '' } };
+const COMMENTS = {
+  form: 'https://docs.google.com/forms/d/e/1FAIpQLSeFW1gb8WJcsEkboPZo6lLVBNwmxUNe1G2hHS2v4H1r76c1DQ/formResponse',
+  csv: '',
+  fields: { topic: 'entry.682249911', name: 'entry.527817332', view: 'entry.1643280701', text: 'entry.1832280971', link: 'entry.738040497' }
+};
 const views = { agree: 'Agrees', disagree: 'Disagrees', question: 'Question' };
 let approved = [];
 

@@ -1,9 +1,9 @@
 {
 // Comments: a Google Form receives them, and a published sheet tab lists the approved ones.
 const COMMENTS = {
-  form: 'https://docs.google.com/forms/d/e/1FAIpQLSeFW1gb8WJcsEkboPZo6lLVBNwmxUNe1G2hHS2v4H1r76c1DQ/formResponse',
+  form: 'https://docs.google.com/forms/d/e/1FAIpQLSebuzFCEjU_4iat90BvLzqaUaiMgPeVpe6pvRjRTTV_-0uT8Q/formResponse',
   csv: '',
-  fields: { topic: 'entry.682249911', name: 'entry.527817332', view: 'entry.1643280701', text: 'entry.1832280971', link: 'entry.738040497' }
+  fields: { topic: 'entry.703391033', name: 'entry.774059827', view: 'entry.1942173045', text: 'entry.1784335424', link: 'entry.1348229213' }
 };
 const views = { agree: 'Agrees', disagree: 'Disagrees', question: 'Question' };
 let approved = [];

@@ -2,7 +2,7 @@
 // Comments: a Google Form receives them, and a published sheet tab lists the approved ones.
 const COMMENTS = {
   form: 'https://docs.google.com/forms/d/e/1FAIpQLSebuzFCEjU_4iat90BvLzqaUaiMgPeVpe6pvRjRTTV_-0uT8Q/formResponse',
-  csv: '',
+  csv: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vREIG5wtvB0AK7PrYoWZ-BoHscjfNAHkDeDGYJQ0VKARmPzgYsCsHWtSgqe8GuWRXMNCJXoPHVLiuBv/pub?gid=1324373755&single=true&output=csv',
   fields: { topic: 'entry.703391033', name: 'entry.774059827', view: 'entry.1942173045', text: 'entry.1784335424', link: 'entry.1348229213' }
 };
 const views = { agree: 'Agrees', disagree: 'Disagrees', question: 'Question' };

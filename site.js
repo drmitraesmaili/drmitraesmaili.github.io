@@ -63,3 +63,17 @@ document.querySelectorAll('.talk form').forEach(form => form.addEventListener('s
   button.disabled = false;
 }));
 }
+
+// Photo albums: swipe, or use the arrows.
+document.querySelectorAll('.album').forEach(album => {
+  const strip = album.querySelector('.slides'), slides = [...strip.children];
+  const [prev, next] = album.querySelectorAll('button'), count = album.querySelector('.turn span');
+  const left = i => slides[i].offsetLeft - slides[0].offsetLeft;
+  let at = 0;
+  const show = i => { at = i; prev.disabled = i == 0; next.disabled = i == slides.length - 1; count.textContent = `${i + 1} of ${slides.length}` };
+  const nearest = () => slides.reduce((best, s, i) => Math.abs(left(i) - strip.scrollLeft) < Math.abs(left(best) - strip.scrollLeft) ? i : best, 0);
+  const go = i => strip.scrollTo({ left: left(i), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  prev.addEventListener('click', () => go(Math.max(0, at - 1)));
+  next.addEventListener('click', () => go(Math.min(slides.length - 1, at + 1)));
+  strip.addEventListener('scroll', () => { const i = nearest(); if (i != at) show(i) }, { passive: true });
+});

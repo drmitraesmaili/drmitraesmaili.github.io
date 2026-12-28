@@ -188,7 +188,11 @@ form button:disabled{opacity:.6;cursor:default}
 @media(prefers-reduced-motion:reduce){.bar{transition:none}}
 
 /* Mitra's view, vote, share */
-.view{margin-top:24px;padding-inline-start:20px;border-inline-start:6px solid var(--rose);max-width:46em}
+.view{margin-top:28px;display:flex;gap:22px;align-items:flex-start;max-width:46em}
+.view img{flex:none;width:96px;height:96px;border-radius:50%;box-shadow:0 0 0 3px #fffdf9,0 0 0 5px var(--rose)}
+.say{position:relative;flex:1;background:var(--cream);border-radius:18px;padding:18px 22px}
+.say:before{content:"";position:absolute;top:38px;inset-inline-start:-11px;border-block:10px solid transparent;border-inline-end:12px solid var(--cream)}
+@media(max-width:560px){.view{gap:16px}.view img{width:68px;height:68px}.view .say p{font-size:18px}.say{padding:14px 16px}.say:before{top:24px}}
 .vote h3{text-wrap:balance}
 .view h3,.vote h3{font-size:18px;font-weight:600;margin-bottom:6px}
 .view p{font-size:20px;line-height:1.5}

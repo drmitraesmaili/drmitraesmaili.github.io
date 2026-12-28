@@ -1,4 +1,6 @@
 {
+const PREVIEW = document.currentScript.hasAttribute('data-preview'), FA = document.documentElement.lang == 'fa', SITE = 'https://drmitraesmaili.com/';
+const say = (en, fa) => FA ? fa : en;
 // Comments: a Google Form receives them, and a published sheet tab lists the approved ones.
 const COMMENTS = {
   form: 'https://docs.google.com/forms/d/e/1FAIpQLSebuzFCEjU_4iat90BvLzqaUaiMgPeVpe6pvRjRTTV_-0uT8Q/formResponse',
@@ -23,6 +25,16 @@ function parseCsv(t) {
   return rows;
 }
 function el(tag, text) { const n = document.createElement(tag); n.textContent = text; return n }
+// Share links, the same two everywhere.
+function share(path, text) {
+  const p = el('p', say('Share: ', 'فرستادن: ')), u = encodeURIComponent(SITE + path), t = encodeURIComponent(text);
+  p.className = 'share';
+  p.append(...[[say('WhatsApp', 'واتساپ'), `https://wa.me/?text=${t}%20${u}`], [say('Telegram', 'تلگرام'), `https://t.me/share/url?url=${u}&text=${t}`]].map(([name, href]) => { const a = el('a', name); a.href = href; return a }));
+  return p;
+}
+const schoolPage = FA ? 'dental-school-fa.html' : 'dental-school.html';
+document.querySelectorAll('.panel details[id]').forEach(d => d.querySelector('.a').append(share(`${schoolPage}#${d.id}`, d.querySelector('summary').textContent)));
+
 function showAll() {
   document.querySelectorAll('.talk').forEach(box => {
     const mine = approved.filter(c => c.topic == box.dataset.topic);
@@ -45,7 +57,7 @@ function showAsks() {
     box.querySelector('.none').hidden = questions.length > 0;
     box.querySelector('.threads').replaceChildren(...questions.map(q => {
       const li = document.createElement('li'), h = el('h3', q.text), list = document.createElement('ul');
-      h.dir = 'auto'; list.className = 'answers';
+      li.id = `ask-${q.id}`; h.dir = 'auto'; list.className = 'answers';
       list.append(...posts.filter(p => p.kind == 'answer' && p.id == q.id).map(a => {
         const item = document.createElement('li'), p = el('p', a.text);
         p.dir = 'auto'; item.append(p, el('small', [a.name, a.date].filter(Boolean).join(', ')));
@@ -55,11 +67,11 @@ function showAsks() {
       form.querySelectorAll('[id],[for]').forEach(n => ['id', 'for'].forEach(k => n.hasAttribute(k) && n.setAttribute(k, n.getAttribute(k).replace('{id}', q.id))));
       const f = form.querySelector('form');
       f.dataset.topic = `Dental school answer ${q.id}: ${q.text.replace(/\s+/g, ' ').slice(0, 80)}`;
-      sendsTo(f, 'Thank you. Your answer was sent and will appear after review.');
-      more.append(el('summary', 'Write an answer'), form);
+      sendsTo(f, say('Thank you. Your answer was sent and will appear after review.', 'ممنون. جواب شما فرستاده شد و بعد از بررسی نمایش داده می‌شود.'));
+      more.append(el('summary', say('Write an answer', 'جواب بنویسید')), form);
       li.append(h, el('small', [q.name, q.date].filter(Boolean).join(', ')));
       if (list.children.length) li.append(list);
-      li.append(more);
+      li.append(more, share(`${schoolPage}#ask-${q.id}`, q.text.replace(/\s+/g, ' ').slice(0, 200)));
       return li;
     }));
   });
@@ -67,6 +79,7 @@ function showAsks() {
 if (COMMENTS.csv && document.querySelector('.talk, .asks')) fetch(COMMENTS.csv).then(r => r.ok ? r.text() : '').then(t => {
   approved = parseCsv(t).slice(1).filter(r => r.length > 5).map(([date, topic, name, view, text, link]) => ({ date, topic, name, view, text, link }));
   showAll(); showAsks();
+  document.dispatchEvent(new Event('asks-shown'));
 }).catch(() => {});
 
 // Until the form is connected, say so instead of offering one that cannot send.
@@ -77,34 +90,70 @@ if (!COMMENTS.form) document.querySelectorAll('.talk').forEach(box => {
 const code = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), n => (n % 36).toString(36)).join('');
 function sendsTo(form, thanks) { form.addEventListener('submit', async ev => {
   ev.preventDefault();
-  const note = form.querySelector('.note'), button = form.querySelector('button'), f = new FormData(form);
+  const note = form.querySelector('.note'), button = form.querySelector('button:not([type])'), f = new FormData(form);
   if (f.get('website')) return;
   const data = new URLSearchParams({ [COMMENTS.fields.topic]: form.dataset.topic || form.closest('.talk')?.dataset.topic || `Dental school question ${code()}` });
-  for (const k of ['name', 'view', 'text', 'link']) data.set(COMMENTS.fields[k], f.get(k) ?? (k == 'view' ? 'question' : ''));
+  for (const k of ['name', 'view', 'text', 'link']) data.set(COMMENTS.fields[k], f.get(k) ?? (k == 'view' ? (form.closest('.talk') ? 'comment' : 'question') : ''));
   button.disabled = true;
   try {
+    if (PREVIEW) throw 0;
     await fetch(COMMENTS.form, { method: 'POST', mode: 'no-cors', body: data });
     form.reset();
     note.textContent = thanks;
   } catch (e) {
-    note.textContent = 'It was not sent. Check your connection and try again.';
+    note.textContent = PREVIEW ? say('Sending is off in this private version.', 'در این نسخه‌ی خصوصی فرستادن خاموش است.') : say('It was not sent. Check your connection and try again.', 'فرستاده نشد. اینترنتتان را چک کنید و دوباره بزنید.');
   }
   button.disabled = false;
 }) }
 document.querySelectorAll('.talk form').forEach(f => sendsTo(f, 'Thank you. Your comment was sent and will appear after review.'));
-document.querySelectorAll('.asks > .in > details form').forEach(f => sendsTo(f, 'Thank you. Your question was sent and will appear after review.'));
+document.querySelectorAll('.asks > .in > details form').forEach(f => sendsTo(f, say('Thank you. Your question was sent and will appear after review.', 'ممنون. سوال شما فرستاده شد و بعد از بررسی نمایش داده می‌شود.')));
+
+document.querySelectorAll('.addlink button').forEach(b => b.addEventListener('click', () => {
+  const field = document.getElementById(b.getAttribute('aria-controls'));
+  field.hidden = false; b.parentNode.hidden = true; field.querySelector('input').focus();
+}));
+
+// One-tap votes. They go to their own form, and a published tab counts them (columns: topic, yes, no).
+// Without both links the vote stays hidden on the live site. A preview shows sample numbers and sends nothing.
+const VOTES = {
+  form: 'https://docs.google.com/forms/d/e/1FAIpQLScQrcx7UXH-s2ebbT0orIKuSAipWtdHb6FZUAkKqQM1IMEG9Q/formResponse',
+  csv: '',
+  fields: { topic: 'entry.614600724', vote: 'entry.1753052575' }
+};
+const store = { get: k => { try { return localStorage.getItem(k) } catch { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch {} } };
+function votes(counts) {
+  document.querySelectorAll('.vote').forEach(box => {
+    const topic = box.dataset.topic, key = (PREVIEW ? 'preview-vote-' : 'vote-') + topic, buttons = [...box.querySelectorAll('button')], [yes, no] = counts[topic] || [0, 0];
+    let mine = store.get(key), saved = !!mine; // a saved vote is already in the published count, give or take a few minutes
+    const show = () => {
+      buttons.forEach(b => b.setAttribute('aria-pressed', b.value == mine));
+      if (!mine) return;
+      const add = v => mine == v && (PREVIEW || !saved || !(yes + no)) ? 1 : 0, y = yes + add('yes'), n = no + add('no'), all = y + n, share = Math.round(100 * y / all);
+      buttons.forEach(b => { const s = b.value == 'yes' ? share : 100 - share; b.style.setProperty('--share', s + '%'); b.textContent = `${b.value == 'yes' ? 'Yes' : 'No'} ${s}%`; b.disabled = !PREVIEW });
+      box.querySelector('.tally').textContent = PREVIEW ? 'Sample numbers, only to show how it will look.' : `${all} ${all == 1 ? 'vote' : 'votes'}. Now tell us why, below.`;
+    };
+    buttons.forEach(b => b.addEventListener('click', async () => {
+      if (mine && !PREVIEW) return;
+      if (!PREVIEW) try { await fetch(VOTES.form, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ [VOTES.fields.topic]: topic, [VOTES.fields.vote]: b.value }) }) } catch { box.querySelector('.tally').textContent = 'Your vote was not sent. Try again.'; return }
+      mine = b.value; store.set(key, mine); show();
+    }));
+    box.hidden = false; show();
+  });
+}
+if (document.querySelector('.vote')) {
+  if (PREVIEW) votes({ ai: [58, 41], ozempic: [37, 52], regrow: [64, 23], heart: [45, 30], fluoride: [33, 61], hydroxyapatite: [49, 44] });
+  else if (VOTES.form && VOTES.csv) fetch(VOTES.csv).then(r => r.ok ? r.text() : '').then(t => votes(Object.fromEntries(parseCsv(t).slice(1).map(([topic, y, n]) => [topic, [+y || 0, +n || 0]])))).catch(() => {});
+}
 }
 
-// Photo albums: swipe, or use the arrows.
-document.querySelectorAll('.album').forEach(album => {
-  const strip = album.querySelector('.slides'), slides = [...strip.children];
-  const [prev, next] = album.querySelectorAll('button'), count = album.querySelector('.turn span');
-  const left = i => slides[i].offsetLeft - slides[0].offsetLeft;
-  let at = 0;
-  const show = i => { at = i; prev.disabled = i == 0; next.disabled = i == slides.length - 1; count.textContent = `${i + 1} of ${slides.length}` };
-  const nearest = () => slides.reduce((best, s, i) => Math.abs(left(i) - strip.scrollLeft) < Math.abs(left(best) - strip.scrollLeft) ? i : best, 0);
-  const go = i => strip.scrollTo({ left: left(i), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  prev.addEventListener('click', () => go(Math.max(0, at - 1)));
-  next.addEventListener('click', () => go(Math.min(slides.length - 1, at + 1)));
-  strip.addEventListener('scroll', () => { const i = nearest(); if (i != at) show(i) }, { passive: true });
-});
+// The menu comes back as a bar at the top once the first one has scrolled away.
+{
+const first = document.querySelector('nav'), bar = document.createElement('div'), inner = first.cloneNode(true);
+bar.className = 'bar'; bar.inert = true; bar.append(inner); document.body.prepend(bar);
+new IntersectionObserver(([x]) => { const on = !x.isIntersecting && x.boundingClientRect.top < 0; bar.classList.toggle('on', on); bar.inert = !on }).observe(first);
+inner.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
+
+// The home page used to hold everything; old links to its parts still arrive at the right page.
+const moved = { about: 'about.html', 'my-research': 'about.html#my-research', videos: 'about.html#videos', work: 'before-after.html', research: 'research.html', contact: 'contact.html' }[location.hash.slice(1)];
+if (moved && document.querySelector('.doors')) location.replace(moved);

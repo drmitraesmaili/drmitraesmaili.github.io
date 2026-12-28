@@ -7,6 +7,7 @@ const COMMENTS = {
 };
 const views = { agree: 'Agrees', disagree: 'Disagrees', question: 'Question' };
 let approved = [];
+const ASK = /^Dental school (question|answer) ([a-z0-9]{6})\b/;
 
 function parseCsv(t) {
   const rows = [[]]; let cell = '', quoted = false;
@@ -36,9 +37,36 @@ function showAll() {
     }));
   });
 }
-if (COMMENTS.csv && document.querySelector('.talk')) fetch(COMMENTS.csv).then(r => r.ok ? r.text() : '').then(t => {
+// Reader questions: each has a short code in its topic, and answers carry the same code.
+function showAsks() {
+  document.querySelectorAll('.asks').forEach(box => {
+    const posts = approved.map(c => { const m = c.topic.match(ASK); return m && { ...c, kind: m[1], id: m[2] } }).filter(Boolean);
+    const questions = posts.filter(p => p.kind == 'question').reverse();
+    box.querySelector('.none').hidden = questions.length > 0;
+    box.querySelector('.threads').replaceChildren(...questions.map(q => {
+      const li = document.createElement('li'), h = el('h3', q.text), list = document.createElement('ul');
+      h.dir = 'auto'; list.className = 'answers';
+      list.append(...posts.filter(p => p.kind == 'answer' && p.id == q.id).map(a => {
+        const item = document.createElement('li'), p = el('p', a.text);
+        p.dir = 'auto'; item.append(p, el('small', [a.name, a.date].filter(Boolean).join(', ')));
+        return item;
+      }));
+      const more = document.createElement('details'), form = box.querySelector('template').content.cloneNode(true);
+      form.querySelectorAll('[id],[for]').forEach(n => ['id', 'for'].forEach(k => n.hasAttribute(k) && n.setAttribute(k, n.getAttribute(k).replace('{id}', q.id))));
+      const f = form.querySelector('form');
+      f.dataset.topic = `Dental school answer ${q.id}: ${q.text.replace(/\s+/g, ' ').slice(0, 80)}`;
+      sendsTo(f, 'Thank you. Your answer was sent and will appear after review.');
+      more.append(el('summary', 'Write an answer'), form);
+      li.append(h, el('small', [q.name, q.date].filter(Boolean).join(', ')));
+      if (list.children.length) li.append(list);
+      li.append(more);
+      return li;
+    }));
+  });
+}
+if (COMMENTS.csv && document.querySelector('.talk, .asks')) fetch(COMMENTS.csv).then(r => r.ok ? r.text() : '').then(t => {
   approved = parseCsv(t).slice(1).filter(r => r.length > 5).map(([date, topic, name, view, text, link]) => ({ date, topic, name, view, text, link }));
-  showAll();
+  showAll(); showAsks();
 }).catch(() => {});
 
 // Until the form is connected, say so instead of offering one that cannot send.
@@ -46,22 +74,25 @@ if (!COMMENTS.form) document.querySelectorAll('.talk').forEach(box => {
   box.querySelector('details').hidden = true;
   box.querySelector('.none').textContent = 'Comments open here soon.';
 });
-document.querySelectorAll('.talk form').forEach(form => form.addEventListener('submit', async ev => {
+const code = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), n => (n % 36).toString(36)).join('');
+function sendsTo(form, thanks) { form.addEventListener('submit', async ev => {
   ev.preventDefault();
   const note = form.querySelector('.note'), button = form.querySelector('button'), f = new FormData(form);
   if (f.get('website')) return;
-  const data = new URLSearchParams({ [COMMENTS.fields.topic]: form.closest('.talk').dataset.topic });
-  for (const k of ['name', 'view', 'text', 'link']) data.set(COMMENTS.fields[k], f.get(k));
+  const data = new URLSearchParams({ [COMMENTS.fields.topic]: form.dataset.topic || form.closest('.talk')?.dataset.topic || `Dental school question ${code()}` });
+  for (const k of ['name', 'view', 'text', 'link']) data.set(COMMENTS.fields[k], f.get(k) ?? (k == 'view' ? 'question' : ''));
   button.disabled = true;
   try {
     await fetch(COMMENTS.form, { method: 'POST', mode: 'no-cors', body: data });
     form.reset();
-    note.textContent = 'Thank you. Your comment was sent and will appear after review.';
+    note.textContent = thanks;
   } catch (e) {
-    note.textContent = 'Your comment was not sent. Check your connection and try again.';
+    note.textContent = 'It was not sent. Check your connection and try again.';
   }
   button.disabled = false;
-}));
+}) }
+document.querySelectorAll('.talk form').forEach(f => sendsTo(f, 'Thank you. Your comment was sent and will appear after review.'));
+document.querySelectorAll('.asks > .in > details form').forEach(f => sendsTo(f, 'Thank you. Your question was sent and will appear after review.'));
 }
 
 // Photo albums: swipe, or use the arrows.

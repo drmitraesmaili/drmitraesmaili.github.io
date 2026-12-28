@@ -155,5 +155,7 @@ inner.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline
 }
 
 // The home page used to hold everything; old links to its parts still arrive at the right page.
-const moved = { about: 'about.html', 'my-research': 'about.html#my-research', videos: 'about.html#videos', work: 'before-after.html', research: 'research.html', contact: 'contact.html' }[location.hash.slice(1)];
+const moved = { about: 'about.html', 'my-research': 'about.html#my-research', videos: 'contact.html#videos', work: 'before-after.html', research: 'research.html', contact: 'contact.html' }[location.hash.slice(1)];
 if (moved && document.querySelector('.doors')) location.replace(moved);
+// The videos used to be on the about page.
+if (location.hash == '#videos' && !document.getElementById('videos')) location.replace('contact.html#videos');

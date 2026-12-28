@@ -117,7 +117,7 @@ document.querySelectorAll('.addlink button').forEach(b => b.addEventListener('cl
 // Without both links the vote stays hidden on the live site. A preview shows sample numbers and sends nothing.
 const VOTES = {
   form: 'https://docs.google.com/forms/d/e/1FAIpQLScQrcx7UXH-s2ebbT0orIKuSAipWtdHb6FZUAkKqQM1IMEG9Q/formResponse',
-  csv: '',
+  csv: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vT6qE5MveG8xJwzo--prZkhl7XLyRPh6jkYU0Tr9ZBedKy26iN2JgHmPNTj5dH1gI4U7fap4j4zBarQ/pub?gid=59423560&single=true&output=csv',
   fields: { topic: 'entry.614600724', vote: 'entry.1753052575' }
 };
 const store = { get: k => { try { return localStorage.getItem(k) } catch { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch {} } };

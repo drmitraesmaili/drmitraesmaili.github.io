@@ -154,6 +154,29 @@ new IntersectionObserver(([x]) => { const on = !x.isIntersecting && x.boundingCl
 inner.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 
+// Photo albums: swipe, use the arrows, or click the right or left half of a photo. Used on about.html.
+document.querySelectorAll('.album').forEach(album => {
+  const strip = album.querySelector('.slides'), slides = [...strip.children];
+  const [prev, next] = album.querySelectorAll('.turn button'), count = album.querySelector('.turn span');
+  const left = i => slides[i].offsetLeft - slides[0].offsetLeft;
+  let at = 0, settled;
+  const show = i => { at = i; prev.disabled = i == 0; next.disabled = i == slides.length - 1; count.textContent = `${i + 1} of ${slides.length}` };
+  const nearest = () => slides.reduce((best, s, i) => Math.abs(left(i) - strip.scrollLeft) < Math.abs(left(best) - strip.scrollLeft) ? i : best, 0);
+  const go = i => {
+    if (i < 0 || i >= slides.length) return;
+    show(i); // at once, so quick clicks each count
+    strip.scrollTo({ left: left(i), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+  prev.addEventListener('click', () => go(at - 1));
+  next.addEventListener('click', () => go(at + 1));
+  strip.addEventListener('click', ev => {
+    if (ev.target.tagName != 'IMG') return;
+    const box = strip.getBoundingClientRect();
+    go(at + (ev.clientX > box.left + box.width / 2 ? 1 : -1));
+  });
+  strip.addEventListener('scroll', () => { clearTimeout(settled); settled = setTimeout(() => { const i = nearest(); if (i != at) show(i) }, 120) }, { passive: true });
+});
+
 // The home page used to hold everything; old links to its parts still arrive at the right page.
 const moved = { about: 'about.html', 'my-research': 'about.html#my-research', videos: 'contact.html#videos', work: 'before-after.html', research: 'research.html', contact: 'contact.html' }[location.hash.slice(1)];
 if (moved && document.querySelector('.doors')) location.replace(moved);

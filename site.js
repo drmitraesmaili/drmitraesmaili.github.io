@@ -52,7 +52,7 @@ function showAll() {
 }
 // Every entry reads: name, text, date (Mitra's order).
 // All three follow the direction of the text, so a Persian entry lines up on the English page too.
-const flow = text => /[A-Za-z\u0600-\u06ff]/.exec(text)?.[0] > 'z' ? 'rtl' : 'ltr';
+const flow = text => /[\u0600-\u06ff]/.test(text) ? 'rtl' : 'ltr'; // also when it opens with an English name
 function side(tag, text, dir, cls) { const n = el(tag, text); n.dir = dir; if (cls) n.className = cls; return n }
 // Reader questions: each has a short code in its topic, and answers carry the same code.
 function showAsks() {

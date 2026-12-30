@@ -159,14 +159,19 @@ document.querySelectorAll('.album').forEach(album => {
   const strip = album.querySelector('.slides'), slides = [...strip.children];
   const [prev, next] = album.querySelectorAll('.turn button'), count = album.querySelector('.turn span');
   const left = i => slides[i].offsetLeft - slides[0].offsetLeft;
-  let at = 0, settled;
+  let at = 0, settled, check;
   const show = i => { at = i; prev.disabled = i == 0; next.disabled = i == slides.length - 1; count.textContent = `${i + 1} of ${slides.length}` };
   const nearest = () => slides.reduce((best, s, i) => Math.abs(left(i) - strip.scrollLeft) < Math.abs(left(best) - strip.scrollLeft) ? i : best, 0);
   const go = i => {
     if (i < 0 || i >= slides.length) return;
     show(i); // at once, so quick clicks each count
     strip.scrollTo({ left: left(i), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    // Some phones ignore a smooth scroll; then jump there instead.
+    clearTimeout(check);
+    check = setTimeout(() => { if (nearest() != i) strip.scrollLeft = left(i) }, 700);
   };
+  strip.addEventListener('touchstart', () => clearTimeout(check), { passive: true });
+  addEventListener('pageshow', () => show(nearest())); // a page the phone kept may come back already scrolled
   prev.addEventListener('click', () => go(at - 1));
   next.addEventListener('click', () => go(at + 1));
   strip.addEventListener('click', ev => {

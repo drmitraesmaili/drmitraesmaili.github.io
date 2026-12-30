@@ -79,6 +79,14 @@ html{scroll-padding-top:124px}
 .answers{list-style:none;margin:14px 0 0;padding:0}
 .answers li{margin-top:10px;padding:14px 18px;background:#fffcf8}
 .answers p{white-space:pre-line;overflow-wrap:anywhere}
+.answers .mitra{display:flex;gap:22px;align-items:flex-start;padding:0;margin-block:18px;background:none}
+.mitra img{flex:none;width:84px;height:84px;border-radius:50%;box-shadow:0 0 0 3px #fffdf9,0 0 0 5px var(--rose)}
+.mitra div{position:relative;flex:1;padding:16px 22px 18px;border-radius:18px;background:var(--nude)}
+.mitra div:before{content:"";position:absolute;top:32px;inset-inline-start:-11px;border-block:10px solid transparent;border-inline-end:12px solid var(--nude)}
+.threads .by{display:block;float:none;width:auto;margin:0 0 4px;padding:0;text-align:start;font-weight:700}.mitra .by{font-size:18px}
+.threads small{display:block;margin-top:4px}
+.threads .mitra small{color:var(--deep)}
+@media(max-width:560px){.answers .mitra{gap:16px}.mitra img{width:56px;height:56px}.mitra div{padding:14px 16px}.mitra div:before{top:18px}}
 .threads summary{background:none;color:var(--deep);padding-inline:0;text-decoration:underline;text-underline-offset:5px;margin-top:6px}
 .threads summary:hover{background:none;text-decoration-thickness:2px}
 .asks .none{margin-top:28px}

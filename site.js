@@ -43,12 +43,17 @@ function showAll() {
       const li = document.createElement('li'), name = el('b', c.name), p = el('p', c.text);
       name.dir = p.dir = 'auto';
       const v = views[c.view];
-      li.append(name, el('small', [v, c.date].filter(Boolean).join(', ')), p);
+      li.append(name, p);
       if (/^https?:\/\//i.test(c.link)) { const a = el('a', c.link); a.href = c.link; a.rel = 'nofollow ugc noopener'; a.dir = 'ltr'; li.append(a) }
+      li.append(el('small', [v, c.date].filter(Boolean).join(', ')));
       return li;
     }));
   });
 }
+// Every entry reads: name, text, date (Mitra's order).
+// All three follow the direction of the text, so a Persian entry lines up on the English page too.
+const flow = text => /[A-Za-z\u0600-\u06ff]/.exec(text)?.[0] > 'z' ? 'rtl' : 'ltr';
+function side(tag, text, dir, cls) { const n = el(tag, text); n.dir = dir; if (cls) n.className = cls; return n }
 // Reader questions: each has a short code in its topic, and answers carry the same code.
 function showAsks() {
   document.querySelectorAll('.asks').forEach(box => {
@@ -57,10 +62,18 @@ function showAsks() {
     box.querySelector('.none').hidden = questions.length > 0;
     box.querySelector('.threads').replaceChildren(...questions.map(q => {
       const li = document.createElement('li'), h = el('h3', q.text), list = document.createElement('ul');
-      li.id = `ask-${q.id}`; h.dir = 'auto'; list.className = 'answers';
+      li.id = `ask-${q.id}`; h.dir = flow(q.text); list.className = 'answers';
       list.append(...posts.filter(p => p.kind == 'answer' && p.id == q.id).map(a => {
         const item = document.createElement('li'), p = el('p', a.text);
-        p.dir = 'auto'; item.append(p, el('small', [a.name, a.date].filter(Boolean).join(', ')));
+        // Mitra's own answers are ticked in the sheet, which a visitor cannot do from the form.
+        const mitra = a.view == 'mitra';
+        const way = p.dir = flow(a.text);
+        if (!mitra) { item.append(side('b', a.name, way, 'by'), p, side('small', a.date, way)); return item }
+        const face = new Image(96, 96), said = document.createElement('div');
+        face.src = 'img/mitra-face-2.jpg'; face.alt = '';
+        item.className = 'mitra';
+        said.append(side('b', say('Dr. Mitra Esmaili', 'دکتر میترا اسماعیلی'), way, 'by'), p, side('small', a.date, way));
+        item.append(face, said);
         return item;
       }));
       const more = document.createElement('details'), form = box.querySelector('template').content.cloneNode(true);
@@ -69,7 +82,7 @@ function showAsks() {
       f.dataset.topic = `Dental school answer ${q.id}: ${q.text.replace(/\s+/g, ' ').slice(0, 80)}`;
       sendsTo(f, say('Thank you. Your answer was sent and will appear after review.', 'ممنون. جواب شما فرستاده شد و بعد از بررسی نمایش داده می‌شود.'));
       more.append(el('summary', say('Write an answer', 'جواب بنویسید')), form);
-      li.append(h, el('small', [q.name, q.date].filter(Boolean).join(', ')));
+      li.append(side('b', q.name, h.dir, 'by'), h, side('small', q.date, h.dir));
       if (list.children.length) li.append(list);
       li.append(more, share(`${schoolPage}#ask-${q.id}`, q.text.replace(/\s+/g, ' ').slice(0, 200)));
       return li;
